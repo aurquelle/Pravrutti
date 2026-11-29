@@ -1,3 +1,4 @@
+using NUnit.Framework.Interfaces;
 using UnityEngine;
 
 [System.Serializable]
@@ -7,10 +8,14 @@ public class EnemyContainer
     [Range(0,100)]
     public float probability;
     public bool isDefeated;
+
+    public ItemData rewardItem;
+
 }
 
 public class RandomEnemySpawner : MonoBehaviour
 {
+    [SerializeField] private InventoryManager inventoryManager;
     public EnemyContainer[] enemies;
     public RadarCombatController radar;
 
@@ -40,20 +45,41 @@ public class RandomEnemySpawner : MonoBehaviour
     {
         
     }
+
     public void SetEnemyDefeated(GameObject enemy)
     {
         foreach (EnemyContainer enemyContainer in enemies)
         {
             if (enemyContainer.enemy == enemy)
             {
+                // Prevent awarding the same enemy twice.
+                if (enemyContainer.isDefeated)
+                    return;
+
                 enemyContainer.isDefeated = true;
 
-                radar.gameObject.SetActive(false);
+                // Add the enemy's reward to the inventory.
+                if (inventoryManager != null)
+                {
+                    inventoryManager.AddItem(enemyContainer.rewardItem);
+                }
+                else
+                {
+                    Debug.LogWarning("Inventory Manager is not assigned!");
+                }
 
-                break;
+                // Deactivate the defeated enemy.
+                enemyContainer.enemy.SetActive(false);
+
+                // Disable the radar.
+                if (radar != null)
+                    radar.gameObject.SetActive(false);
+
+                return;
             }
         }
     }
+
     public void CheckForEnemy()
     {
         currentRandom = Random.Range(0, 100);

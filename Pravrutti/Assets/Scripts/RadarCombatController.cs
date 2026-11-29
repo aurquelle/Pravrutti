@@ -59,10 +59,26 @@ public class RadarCombatController : MonoBehaviour
 
     public bool combatActive = false;
 
-    public void SetEnemy(RandomEnemySpawner enemy, GameObject _activeEnemy)
+    public void SetEnemy(RandomEnemySpawner spawner, GameObject _activeEnemy)
     {
-        enemySpawner = enemy;
+        enemySpawner = spawner;
         activeEnemy = _activeEnemy;
+
+        enemy = activeEnemy.GetComponent<EnemyCombatHealth>();
+
+        if (enemy == null)
+        {
+            Debug.LogError("Active enemy is missing EnemyCombatHealth!");
+            return;
+        }
+
+        // Automatically connect this enemy to the spawner
+        enemy.spawner = spawner;
+
+        // Reset enemy health
+        enemy.currentHealth = enemy.maxHealth;
+
+        Debug.Log("Radar connected to: " + activeEnemy.name);
     }
 
     void Update()
