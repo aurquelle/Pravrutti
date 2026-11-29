@@ -7,6 +7,8 @@ public class EnemyCombatHealth : MonoBehaviour
     public int maxHealth = 100;
     public int currentHealth = 100;
 
+    public RandomEnemySpawner spawner;
+
     public void TakeDamage(int damage)
     {
         currentHealth -= damage;
@@ -24,8 +26,9 @@ public class EnemyCombatHealth : MonoBehaviour
     {
         Debug.Log("Ghost defeated!");
 
+        spawner.SetEnemyDefeated(gameObject);
+
         // Add ghost death animation here.
         // Can also trigger reward system here.
     }
 }
-

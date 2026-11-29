@@ -15,12 +15,15 @@ public class RandomEnemySpawner : MonoBehaviour
     public RadarCombatController radar;
 
     public float currentRandom;
+
     private void Awake()
     {
         foreach (EnemyContainer enemyContainer in enemies)
         {
             enemyContainer.enemy.SetActive(false);
         }
+
+        radar.gameObject.SetActive(false);
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -44,6 +47,9 @@ public class RandomEnemySpawner : MonoBehaviour
             if (enemyContainer.enemy == enemy)
             {
                 enemyContainer.isDefeated = true;
+
+                radar.gameObject.SetActive(false);
+
                 break;
             }
         }

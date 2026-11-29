@@ -30,7 +30,7 @@ public class RadarCombatController : MonoBehaviour
     [Header("Weak Point Settings")]
     public float weakPointInterval = 3f;
     public float weakPointLifetime = 8f;
-    public int weakPointDamage = 10;
+    public int weakPointDamage = 90;
 
     [Header("Incoming Attack Settings")]
     public float attackInterval = 5f;
