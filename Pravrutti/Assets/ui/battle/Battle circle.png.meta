@@ -103,12 +103,12 @@ TextureImporter:
       name: Battle circle_0
       rect:
         serializedVersion: 2
-        x: 115
-        y: 121
-        width: 1645
-        height: 1642
+        x: 116
+        y: 122
+        width: 1643
+        height: 1640
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -125,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: a9b247f3eef62be4fa915be98c98d8b3
     internalID: 0
     vertices: []
     indices: 
