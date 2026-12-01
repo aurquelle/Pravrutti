@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: f77c70c51908b8248bc25c6fcd64c8bc
+guid: 6e34d0b27235eab4ea1df55ae41bad68
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6062958812280367955
-    second: Pocong_0
+      213: 71269502875689776
+    second: Genderuwo-5_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Pocong_0
+      name: Genderuwo-5_0
       rect:
         serializedVersion: 2
-        x: 47
-        y: 31
-        width: 674
-        height: 2181
+        x: 98
+        y: 73
+        width: 2444
+        height: 4323
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 35babc5bae4f32450800000000000000
-      internalID: 6062958812280367955
+      spriteID: 033693a3c333df000800000000000000
+      internalID: 71269502875689776
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Pocong_0: 6062958812280367955
+      Genderuwo-5_0: 71269502875689776
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
