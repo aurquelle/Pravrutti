@@ -103,10 +103,10 @@ TextureImporter:
       name: Priya_0
       rect:
         serializedVersion: 2
-        x: 64
+        x: 191
         y: 0
-        width: 1162
-        height: 2163
+        width: 1035
+        height: 1306
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

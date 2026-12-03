@@ -11,10 +11,24 @@ public class EnemyCombatHealth : MonoBehaviour
 
     public void TakeDamage(int damage)
     {
+        // Prevent damage after defeat.
+        if (currentHealth <= 0)
+            return;
+
         currentHealth -= damage;
         currentHealth = Mathf.Max(currentHealth, 0);
 
         Debug.Log("Ghost Health: " + currentHealth);
+
+        // Update the shared enemy health bar.
+        if (spawner != null)
+        {
+            spawner.UpdateEnemyHealth(currentHealth, maxHealth);
+        }
+        else
+        {
+            Debug.LogWarning("Enemy Spawner is not assigned!");
+        }
 
         if (currentHealth <= 0)
         {
@@ -26,9 +40,9 @@ public class EnemyCombatHealth : MonoBehaviour
     {
         Debug.Log("Ghost defeated!");
 
-        spawner.SetEnemyDefeated(gameObject);
-
-        // Add ghost death animation here.
-        // Can also trigger reward system here.
+        if (spawner != null)
+        {
+            spawner.SetEnemyDefeated(gameObject);
+        }
     }
 }

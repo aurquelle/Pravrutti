@@ -1,3 +1,5 @@
+
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -23,11 +25,16 @@ namespace DialogueSystem
         [SerializeField] private Color inactiveColor = Color.black;
         [SerializeField] private float fadeDuration = 0.4f;
 
+        [Header("UI Click Blocker")]
+        [SerializeField] private GameObject uiBlocker;
+
         private List<DialogueLine> introductionDialogue =
             new List<DialogueLine>();
 
         private List<DialogueLine> npcDialogue =
             new List<DialogueLine>();
+
+        private DialogueLine[] allDialogueLines;
 
         private bool isPlaying = false;
 
@@ -36,7 +43,15 @@ namespace DialogueSystem
             CollectLines(introductionLines, introductionDialogue);
             CollectLines(npcLines, npcDialogue);
 
+            allDialogueLines =
+                GetComponentsInChildren<DialogueLine>(true);
+
             DeactivateAllLines();
+
+            if (uiBlocker != null)
+            {
+                uiBlocker.SetActive(false);
+            }
 
             if (dialogueBackground != null)
             {
@@ -85,6 +100,40 @@ namespace DialogueSystem
             StartDialogue(npcDialogue, startLine, endLine);
         }
 
+        // NEW: Play dialogue belonging to a specific enemy.
+        public void StartEnemyDialogue(Transform enemyDialogueParent,System.Action onComplete)
+        {
+            if (isPlaying)
+                return;
+
+            if (enemyDialogueParent == null)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            DialogueLine[] foundLines =
+                enemyDialogueParent.GetComponentsInChildren<DialogueLine>(true);
+
+            List<DialogueLine> selectedLines =
+                new List<DialogueLine>(foundLines);
+
+            if (selectedLines.Count == 0)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            StartCoroutine(
+                DialogueSequence(
+                    selectedLines,
+                    0,
+                    selectedLines.Count,
+                    onComplete
+                )
+            );
+        }
+
         private void StartDialogue(List<DialogueLine> lines)
         {
             StartDialogue(lines, 0, lines.Count);
@@ -98,11 +147,8 @@ namespace DialogueSystem
             if (isPlaying || startLine >= endLine)
                 return;
 
-            isPlaying = true;
-            dialogueFinished = false;
-
             StartCoroutine(
-                DialogueSequence(lines, startLine, endLine)
+                DialogueSequence(lines, startLine, endLine, null)
             );
         }
 
@@ -133,8 +179,17 @@ namespace DialogueSystem
         private IEnumerator DialogueSequence(
             List<DialogueLine> lines,
             int startLine,
-            int endLine)
+            int endLine,
+            Action onComplete)
         {
+            isPlaying = true;
+            dialogueFinished = false;
+
+            if (uiBlocker != null)
+            {
+                uiBlocker.SetActive(true);
+            }
+
             if (dialogueBackground != null)
                 dialogueBackground.enabled = true;
 
@@ -147,6 +202,9 @@ namespace DialogueSystem
                 DeactivateAllLines();
 
                 DialogueLine line = lines[i];
+
+                if (line == null)
+                    continue;
 
                 line.gameObject.SetActive(true);
 
@@ -161,17 +219,21 @@ namespace DialogueSystem
 
             dialogueFinished = true;
             isPlaying = false;
+
+            if (uiBlocker != null)
+            {
+                uiBlocker.SetActive(false);
+            }
+
+            onComplete?.Invoke();
         }
 
         private void DeactivateAllLines()
         {
-            foreach (DialogueLine line in introductionDialogue)
-            {
-                if (line != null)
-                    line.gameObject.SetActive(false);
-            }
+            if (allDialogueLines == null)
+                return;
 
-            foreach (DialogueLine line in npcDialogue)
+            foreach (DialogueLine line in allDialogueLines)
             {
                 if (line != null)
                     line.gameObject.SetActive(false);

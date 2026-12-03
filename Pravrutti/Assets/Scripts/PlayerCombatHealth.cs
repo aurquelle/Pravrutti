@@ -1,17 +1,31 @@
 
+
 using UnityEngine;
 
 public class PlayerCombatHealth : MonoBehaviour
 {
+    [Header("Player Health")]
     public int maxHealth = 100;
     public int currentHealth = 100;
 
+    [Header("Health Bar")]
+    public PlayerHealthBar playerHealthBar;
+
     public void TakeDamage(int damage)
     {
+        if (currentHealth <= 0)
+            return;
+
         currentHealth -= damage;
         currentHealth = Mathf.Max(currentHealth, 0);
 
         Debug.Log("Player Health: " + currentHealth);
+
+        // Update the player's health bar.
+        if (playerHealthBar != null)
+        {
+            playerHealthBar.SetHealth(currentHealth, maxHealth);
+        }
 
         if (currentHealth <= 0)
         {
@@ -19,11 +33,32 @@ public class PlayerCombatHealth : MonoBehaviour
         }
     }
 
+    public void BeginBattle()
+    {
+        if (playerHealthBar == null)
+            return;
+
+        // Display the player's current health.
+        playerHealthBar.SetHealth(currentHealth, maxHealth);
+
+        // Fade in the health bar.
+        playerHealthBar.FadeIn();
+    }
+
+    public void EndBattle()
+    {
+        if (playerHealthBar != null)
+        {
+            playerHealthBar.FadeOut();
+        }
+    }
+
     void Die()
     {
         Debug.Log("Player defeated!");
 
+        EndBattle();
+
         // Add game-over sequence here.
     }
 }
-
