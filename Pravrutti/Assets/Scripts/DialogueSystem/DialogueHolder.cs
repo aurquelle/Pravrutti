@@ -15,6 +15,9 @@ namespace DialogueSystem
         [SerializeField] private Transform introductionLines;
         [SerializeField] private Transform npcLines;
 
+        [Header("Scene Music")]
+        [SerializeField] private AudioSource sceneMusic;
+
         [Header("Dialogue Background")]
         [SerializeField] private Image dialogueBackground;
 

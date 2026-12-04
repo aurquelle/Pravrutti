@@ -6,6 +6,14 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasGroup))]
 public class EnemyHealthBar : MonoBehaviour
 {
+    [Header("Shake Animation")]
+    [SerializeField] private float shakeIntensity = 5f;
+    [SerializeField] private float shakeDuration = 0.15f;
+
+    private RectTransform rectTransform;
+    private Vector2 originalPosition;
+    private Coroutine shakeCoroutine;
+
     [Header("Health Segments")]
     [SerializeField] private Image[] segments;
 
@@ -23,6 +31,8 @@ public class EnemyHealthBar : MonoBehaviour
     {
         canvasGroup = GetComponent<CanvasGroup>();
         canvasGroup.alpha = 0f;
+        rectTransform = GetComponent<RectTransform>();
+        originalPosition = rectTransform.anchoredPosition;
     }
 
     public void SetHealth(int currentHealth, int maxHealth)
@@ -45,6 +55,11 @@ public class EnemyHealthBar : MonoBehaviour
             segments[i].color =
                 i < damagedSegments ? damagedColor : healthyColor;
         }
+        
+        if (shakeCoroutine != null)
+            StopCoroutine(shakeCoroutine);
+
+        shakeCoroutine = StartCoroutine(Shake());
     }
 
     public void FadeIn()
@@ -86,5 +101,33 @@ public class EnemyHealthBar : MonoBehaviour
 
         canvasGroup.alpha = 0f;
         gameObject.SetActive(false);
+    }
+
+    private IEnumerator Shake()
+    {
+        float elapsed = 0f;
+
+        while (elapsed < shakeDuration)
+        {
+            float offsetX = Random.Range(
+                -shakeIntensity,
+                shakeIntensity
+            );
+
+            float offsetY = Random.Range(
+                -shakeIntensity,
+                shakeIntensity
+            );
+
+            rectTransform.anchoredPosition =
+                originalPosition + new Vector2(offsetX, offsetY);
+
+            elapsed += Time.deltaTime;
+
+            yield return null;
+        }
+
+        rectTransform.anchoredPosition = originalPosition;
+        shakeCoroutine = null;
     }
 }

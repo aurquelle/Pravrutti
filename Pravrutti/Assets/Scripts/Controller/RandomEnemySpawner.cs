@@ -14,6 +14,9 @@ public class EnemyContainer
 
     public ItemData rewardItem;
 
+    [Header("Enemy Introduction Sound")]
+    public AudioClip introductionSound;
+
     [Header("Enemy Dialogue")]
     public Transform enemyDialogue;
 }
@@ -25,6 +28,12 @@ public class RandomEnemySpawner : MonoBehaviour
 
     public EnemyContainer[] enemies;
     public RadarCombatController radar;
+
+    [Header("Introduction Sound")]
+    [SerializeField] private AudioSource introductionAudioSource;
+
+    [Header("Scene Music")]
+    [SerializeField] private AudioSource sceneMusic;
 
     [Header("Enemy Music")]
     [SerializeField] private AudioSource enemyMusic;
@@ -107,6 +116,11 @@ public class RandomEnemySpawner : MonoBehaviour
                     Debug.Log("Enemy music stopped after defeat!");
                 }
 
+                if (sceneMusic != null)
+                {
+                    sceneMusic.UnPause();
+                }
+
                 // Hide the shared enemy health bar.
                 if (enemyHealthBar != null)
                 {
@@ -145,6 +159,22 @@ public class RandomEnemySpawner : MonoBehaviour
                 !enemyContainer.isDefeated)
             {
                 enemyContainer.enemy.SetActive(true);
+
+                // Play this enemy's unique introduction sound.
+                if (introductionAudioSource != null &&
+                    enemyContainer.introductionSound != null)
+                {
+                    introductionAudioSource.PlayOneShot(
+                        enemyContainer.introductionSound
+                    );
+                }
+
+                if (sceneMusic != null)
+                {
+                    sceneMusic.Pause();
+                }
+
+                enemyMusic.Play();
 
                 // Start enemy music.
                 if (enemyMusic != null && !enemyMusic.isPlaying)
