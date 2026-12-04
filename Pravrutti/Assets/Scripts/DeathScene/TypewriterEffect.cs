@@ -1,5 +1,4 @@
-
-
+using UnityEngine.InputSystem;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -14,6 +13,13 @@ public class TypewriterEffect : MonoBehaviour
 
     [SerializeField] private float typingSpeed = 0.06f;
     [SerializeField] private float startDelay = 1f;
+
+    [Header("Typing Sound")]
+    [SerializeField] private AudioSource typingAudioSource;
+    [SerializeField] private AudioClip typingSound;
+    [SerializeField] private float typingVolume = 0.5f;
+    [SerializeField] private float minPitch = 0.9f;
+    [SerializeField] private float maxPitch = 1.1f;
 
     [Header("Text Shake")]
     [SerializeField] private bool enableTextShake = true;
@@ -31,6 +37,9 @@ public class TypewriterEffect : MonoBehaviour
     [SerializeField] private float buttonDelay = 0.5f;
     [SerializeField] private float fadeDuration = 1f;
 
+    private bool skipTyping = false;
+    private bool typingFinished = false;
+
     private void Start()
     {
         dialogueText.text = "";
@@ -41,15 +50,49 @@ public class TypewriterEffect : MonoBehaviour
         StartCoroutine(PlaySequence());
     }
 
+    private void Update()
+    {
+        // Allow clicking anywhere to skip the typing animation.
+        if (Mouse.current != null &&
+            Mouse.current.leftButton.wasPressedThisFrame &&
+            !typingFinished)
+        {
+            skipTyping = true;
+        }
+    }
+
     private IEnumerator PlaySequence()
     {
         yield return new WaitForSeconds(startDelay);
 
         foreach (char letter in message)
         {
+            // Stop typing immediately if the player clicks.
+            if (skipTyping)
+                break;
+
             dialogueText.text += letter;
+
+            // Play typing sound for visible characters.
+            if (!char.IsWhiteSpace(letter) &&
+                typingAudioSource != null &&
+                typingSound != null)
+            {
+                typingAudioSource.pitch = Random.Range(minPitch, maxPitch);
+                typingAudioSource.PlayOneShot(typingSound, typingVolume);
+            }
+
             yield return new WaitForSeconds(typingSpeed);
         }
+
+        // Show the complete message if typing was skipped.
+        dialogueText.text = message;
+
+        // Stop any remaining typing sound.
+        if (typingAudioSource != null)
+            typingAudioSource.Stop();
+
+        typingFinished = true;
 
         dialogueText.ForceMeshUpdate();
 
@@ -67,7 +110,6 @@ public class TypewriterEffect : MonoBehaviour
 
         TMP_TextInfo textInfo = dialogueText.textInfo;
 
-        // Store original character positions.
         originalVertices = new Vector3[textInfo.meshInfo.Length][];
 
         for (int i = 0; i < textInfo.meshInfo.Length; i++)
@@ -152,3 +194,4 @@ public class TypewriterEffect : MonoBehaviour
         SetButtonAlpha(mainMenuButton, 1f);
     }
 }
+

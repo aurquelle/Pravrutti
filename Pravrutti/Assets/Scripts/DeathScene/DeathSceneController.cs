@@ -6,6 +6,10 @@ using UnityEngine.SceneManagement;
 
 public class DeathSceneController : MonoBehaviour
 {
+    [Header("Fade Transition")]
+    [SerializeField] private Image fadeOverlay;
+    [SerializeField] private float fadeDuration = 0.8f;
+
     [Header("Handprints")]
     [SerializeField] private Image[] handprints;
     [SerializeField] private float delayBetweenHandprints = 0.4f;
@@ -81,7 +85,10 @@ public class DeathSceneController : MonoBehaviour
         // Wait after the final handprint appears.
         yield return new WaitForSeconds(transitionDelay);
 
-        // Move to the next scene.
+        // Fade the screen to black.
+        yield return StartCoroutine(FadeToBlack());
+
+        // Load the next scene.
         SceneManager.LoadScene(nextSceneName);
     }
 
@@ -170,5 +177,35 @@ public class DeathSceneController : MonoBehaviour
         }
 
         screenContainer.anchoredPosition = originalScreenPosition;
+    }
+
+    private IEnumerator FadeToBlack()
+    {
+        if (fadeOverlay == null)
+            yield break;
+
+        float elapsed = 0f;
+
+        Color color = fadeOverlay.color;
+        color.a = 0f;
+        fadeOverlay.color = color;
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            color.a = Mathf.Lerp(
+                0f,
+                1f,
+                elapsed / fadeDuration
+            );
+
+            fadeOverlay.color = color;
+
+            yield return null;
+        }
+
+        color.a = 1f;
+        fadeOverlay.color = color;
     }
 }
