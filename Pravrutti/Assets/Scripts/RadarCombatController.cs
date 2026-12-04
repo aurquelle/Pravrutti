@@ -185,7 +185,16 @@ public class RadarCombatController : MonoBehaviour
 
                 if (dot.travelTime <= 0f)
                 {
-                    player.TakeDamage(attackDamage);
+                    if (player != null)
+                    {
+                        Debug.Log("Attack reached player. Applying damage!");
+                        player.TakeDamage(attackDamage);
+                    }
+                    else
+                    {
+                        Debug.LogError("Player reference is missing in RadarCombatController!");
+                    }
+
                     RemoveDot(i);
                 }
             }

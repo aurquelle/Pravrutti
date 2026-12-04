@@ -36,6 +36,9 @@ namespace Pravrutti.CustomCursor
                 case ModeofCursor.Default:
                     Cursor.SetCursor(cursorTextureDefault, clickPosition, CursorMode.Auto);
                     break;
+                case ModeofCursor.Inspect:
+                    Cursor.SetCursor(cursorTextureInspect, clickPosition, CursorMode.Auto);
+                    break;
                 default:
                     Cursor.SetCursor(cursorTextureDefault, clickPosition, CursorMode.Auto);
                     break;

@@ -51,7 +51,7 @@ public class PlayerHealthBar : MonoBehaviour
         if (healthFill == null)
             return;
 
-        currentFill = Mathf.Lerp(
+        currentFill = Mathf.MoveTowards(
             currentFill,
             targetFill,
             smoothSpeed * Time.deltaTime

@@ -21,10 +21,14 @@ public class PlayerCombatHealth : MonoBehaviour
 
         Debug.Log("Player Health: " + currentHealth);
 
-        // Update the player's health bar.
+
         if (playerHealthBar != null)
         {
             playerHealthBar.SetHealth(currentHealth, maxHealth);
+        }
+        else
+        {
+            Debug.LogError("Player Health Bar is not assigned!");
         }
 
         if (currentHealth <= 0)
