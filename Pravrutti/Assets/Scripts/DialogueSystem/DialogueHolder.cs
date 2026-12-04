@@ -11,6 +11,8 @@ namespace DialogueSystem
     {
         public bool dialogueFinished = false;
 
+        public bool IsPlaying => isPlaying;
+
         [Header("Dialogue Groups")]
         [SerializeField] private Transform introductionLines;
         [SerializeField] private Transform npcLines;
@@ -89,7 +91,10 @@ namespace DialogueSystem
             StartDialogue(introductionDialogue);
         }
 
-        public void StartNPCDialogue(int startLine, int endLine)
+        public void StartNPCDialogue(
+    int startLine,
+    int endLine,
+    Action onComplete = null)
         {
             if (isPlaying)
                 return;
@@ -100,7 +105,44 @@ namespace DialogueSystem
             endLine = Mathf.Clamp(
                 endLine, startLine, npcDialogue.Count);
 
-            StartDialogue(npcDialogue, startLine, endLine);
+            if (startLine >= endLine)
+                return;
+
+            StartCoroutine(
+                DialogueSequence(
+                    npcDialogue,
+                    startLine,
+                    endLine,
+                    onComplete
+                )
+            );
+        }
+
+        public void StartNPCDialogueWithMessage(
+            int lineIndex,
+            string message)
+        {
+            if (isPlaying)
+                return;
+
+            if (lineIndex < 0 || lineIndex >= npcDialogue.Count)
+            {
+                Debug.LogError("NPC reminder line index is invalid!");
+                return;
+            }
+
+            DialogueLine selectedLine = npcDialogue[lineIndex];
+
+            selectedLine.SetDialogueText(message);
+
+            StartCoroutine(
+                DialogueSequence(
+                    npcDialogue,
+                    lineIndex,
+                    lineIndex + 1,
+                    null
+                )
+            );
         }
 
         // NEW: Play dialogue belonging to a specific enemy.

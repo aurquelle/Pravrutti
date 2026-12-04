@@ -1,6 +1,6 @@
 
-
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerCombatHealth : MonoBehaviour
 {
@@ -11,16 +11,20 @@ public class PlayerCombatHealth : MonoBehaviour
     [Header("Health Bar")]
     public PlayerHealthBar playerHealthBar;
 
+    [Header("Death Transition")]
+    [SerializeField] private string deathTransitionSceneName = "DeathScreen";
+
+    private bool isDead = false;
+
     public void TakeDamage(int damage)
     {
-        if (currentHealth <= 0)
+        if (isDead || currentHealth <= 0)
             return;
 
         currentHealth -= damage;
         currentHealth = Mathf.Max(currentHealth, 0);
 
         Debug.Log("Player Health: " + currentHealth);
-
 
         if (playerHealthBar != null)
         {
@@ -42,10 +46,7 @@ public class PlayerCombatHealth : MonoBehaviour
         if (playerHealthBar == null)
             return;
 
-        // Display the player's current health.
         playerHealthBar.SetHealth(currentHealth, maxHealth);
-
-        // Fade in the health bar.
         playerHealthBar.FadeIn();
     }
 
@@ -57,12 +58,19 @@ public class PlayerCombatHealth : MonoBehaviour
         }
     }
 
-    void Die()
+    private void Die()
     {
+        if (isDead)
+            return;
+
+        isDead = true;
+
         Debug.Log("Player defeated!");
 
         EndBattle();
 
-        // Add game-over sequence here.
+        // Load the death transition scene.
+        SceneManager.LoadScene(deathTransitionSceneName);
     }
 }
+

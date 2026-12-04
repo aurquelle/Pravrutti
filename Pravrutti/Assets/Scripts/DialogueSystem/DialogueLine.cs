@@ -10,6 +10,11 @@ namespace DialogueSystem
         private Text textHolder;
         private Coroutine dialogueCoroutine;
 
+        public void SetDialogueText(string newText)
+        {
+            input = newText;
+        }
+
         [SerializeField] private string input;
 
         [Header("Time parameters")]

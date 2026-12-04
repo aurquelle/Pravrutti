@@ -20,5 +20,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/DeathMenu.unity
     guid: 622e18238d4773841bd8732b7a80b511
+  - enabled: 1
+    path: Assets/Scenes/Epilogue.unity
+    guid: 09755e24d6ed1494db9b715f09dc87af
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

@@ -54,4 +54,17 @@ public class InventoryManager : MonoBehaviour
             }
         }
     }
+
+    public int GetCollectedItemCount()
+    {
+        int count = 0;
+
+        foreach (ItemData item in items)
+        {
+            if (item != null)
+                count++;
+        }
+
+        return count;
+    }
 }
