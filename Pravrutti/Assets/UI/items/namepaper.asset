@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: namepaper
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: namepaper
-  itemIcon: {fileID: 8582317829437159824, guid: 68c235c16d9d79742a0b85084771ca6b, type: 3}
+  itemIcon: {fileID: 1735378060110032194, guid: ea6d2eea5939d984f90528da1e38985a, type: 3}

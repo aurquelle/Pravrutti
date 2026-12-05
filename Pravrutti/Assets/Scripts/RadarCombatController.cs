@@ -7,6 +7,14 @@ public class RadarCombatController : MonoBehaviour
     public RandomEnemySpawner enemySpawner;
     public GameObject activeEnemy;
 
+    [Header("Radar Sound Effects")]
+    [SerializeField] private AudioSource sfxSource;
+
+    [SerializeField] private AudioClip weakPointHitSound;
+    [SerializeField] private AudioClip attackInterceptSound;
+    [SerializeField] private AudioClip missSound;
+    [SerializeField] private AudioClip playerHitSound;
+
     [Header("Radar References")]
     public Transform radarPointer;
     public Transform radarBlips;
@@ -41,6 +49,13 @@ public class RadarCombatController : MonoBehaviour
     public EnemyCombatHealth enemy;
     public PlayerCombatHealth player;
 
+    private void PlayRadarSound(AudioClip clip)
+    {
+        if (sfxSource != null && clip != null)
+        {
+            sfxSource.PlayOneShot(clip);
+        }
+    }
     private class RadarDot
     {
         public GameObject gameObject;
@@ -188,6 +203,9 @@ public class RadarCombatController : MonoBehaviour
                     if (player != null)
                     {
                         Debug.Log("Attack reached player. Applying damage!");
+                        PlayRadarSound(playerHitSound);
+
+                        player.TakeDamage(attackDamage);
                         player.TakeDamage(attackDamage);
                     }
                     else
@@ -242,17 +260,19 @@ public class RadarCombatController : MonoBehaviour
         if (bestDot == null)
         {
             Debug.Log("Miss!");
+            PlayRadarSound(missSound);
             return;
         }
 
         if (bestDot.isAttack)
         {
             Debug.Log("Attack intercepted!");
+            PlayRadarSound(attackInterceptSound);
         }
         else
         {
             Debug.Log("Weak point hit!");
-
+            PlayRadarSound(weakPointHitSound);
             enemy.TakeDamage(weakPointDamage);
         }
 
