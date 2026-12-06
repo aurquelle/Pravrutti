@@ -74,10 +74,39 @@ public class RadarCombatController : MonoBehaviour
 
     public bool combatActive = false;
 
+    private void SetEnemyRadarSpeed()
+    {
+        if (activeEnemy == null)
+            return;
+
+        EnemyRadarSettings settings =
+            activeEnemy.GetComponent<EnemyRadarSettings>();
+
+        if (settings != null)
+        {
+            rotationSpeed = settings.radarRotationSpeed;
+        }
+        else
+        {
+            Debug.LogWarning(
+                "EnemyRadarSettings not found! Using default speed."
+            );
+        }
+    }
+
     public void SetEnemy(RandomEnemySpawner spawner, GameObject _activeEnemy)
     {
         enemySpawner = spawner;
         activeEnemy = _activeEnemy;
+
+        if (activeEnemy == null)
+        {
+            Debug.LogError("Active enemy is missing!");
+            return;
+        }
+
+        // Get this enemy's radar speed.
+        SetEnemyRadarSpeed();
 
         enemy = activeEnemy.GetComponent<EnemyCombatHealth>();
 
@@ -87,14 +116,13 @@ public class RadarCombatController : MonoBehaviour
             return;
         }
 
-        // Automatically connect this enemy to the spawner
         enemy.spawner = spawner;
-
-        // Reset enemy health
         enemy.currentHealth = enemy.maxHealth;
 
         Debug.Log("Radar connected to: " + activeEnemy.name);
+        Debug.Log("Radar rotation speed: " + rotationSpeed);
     }
+
 
     void Update()
     {
