@@ -63,6 +63,7 @@ public class RadarCombatController : MonoBehaviour
         public float radius;
         public float lifetime;
         public float travelTime;
+        public float initialTravelTime;
         public bool isAttack;
     }
 
@@ -93,6 +94,34 @@ public class RadarCombatController : MonoBehaviour
             );
         }
     }
+
+
+    private void SetEnemyAttackSpeed()
+    {
+        if (activeEnemy == null)
+            return;
+
+        EnemyRadarSettings settings =
+            activeEnemy.GetComponent<EnemyRadarSettings>();
+
+        if (settings != null)
+        {
+            attackTravelTime = settings.attackTravelTime;
+
+            Debug.Log(
+                activeEnemy.name +
+                " attack travel time: " +
+                attackTravelTime
+            );
+        }
+        else
+        {
+            Debug.LogWarning(
+                "EnemyRadarSettings not found! Using default attack speed."
+            );
+        }
+    }
+
 
     public void SetEnemy(RandomEnemySpawner spawner, GameObject _activeEnemy)
     {
@@ -191,6 +220,7 @@ public class RadarCombatController : MonoBehaviour
         dot.radius = radius;
         dot.lifetime = weakPointLifetime;
         dot.travelTime = attackTravelTime;
+        dot.initialTravelTime = attackTravelTime;
         dot.isAttack = isAttack;
 
         activeDots.Add(dot);
@@ -215,8 +245,8 @@ public class RadarCombatController : MonoBehaviour
                 dot.travelTime -= Time.deltaTime;
 
                 float progress = Mathf.Clamp01(
-                    1f - dot.travelTime / attackTravelTime
-                );
+                    1f - dot.travelTime / dot.initialTravelTime
+                    );
 
                 dot.radius = Mathf.Lerp(
                     radarRadius,
