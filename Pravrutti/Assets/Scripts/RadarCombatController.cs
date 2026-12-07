@@ -123,6 +123,35 @@ public class RadarCombatController : MonoBehaviour
     }
 
 
+    private void SetEnemySpawnFrequency()
+    {
+        if (activeEnemy == null)
+            return;
+
+        EnemyRadarSettings settings =
+            activeEnemy.GetComponent<EnemyRadarSettings>();
+
+        if (settings != null)
+        {
+            attackInterval = settings.attackInterval;
+            weakPointInterval = settings.weakPointInterval;
+
+            Debug.Log(activeEnemy.name +
+                " Attack Interval: " + attackInterval);
+
+            Debug.Log(activeEnemy.name +
+                " Weak Point Interval: " + weakPointInterval);
+        }
+        else
+        {
+            Debug.LogWarning(
+                "EnemyRadarSettings not found! Using default spawn frequency."
+            );
+        }
+    }
+
+
+
     public void SetEnemy(RandomEnemySpawner spawner, GameObject _activeEnemy)
     {
         enemySpawner = spawner;
@@ -134,8 +163,10 @@ public class RadarCombatController : MonoBehaviour
             return;
         }
 
-        // Get this enemy's radar speed.
+        // Apply this enemy's radar settings.
         SetEnemyRadarSpeed();
+        SetEnemyAttackSpeed();
+        SetEnemySpawnFrequency();
 
         enemy = activeEnemy.GetComponent<EnemyCombatHealth>();
 
@@ -263,7 +294,6 @@ public class RadarCombatController : MonoBehaviour
                         Debug.Log("Attack reached player. Applying damage!");
                         PlayRadarSound(playerHitSound);
 
-                        player.TakeDamage(attackDamage);
                         player.TakeDamage(attackDamage);
                     }
                     else

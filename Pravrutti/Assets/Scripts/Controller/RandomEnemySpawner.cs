@@ -39,6 +39,8 @@ public class RandomEnemySpawner : MonoBehaviour
     [SerializeField] private AudioSource enemyMusic;
 
     [SerializeField] private DialogueHolder dialogueHolder;
+    [Header("No Enemy Dialogue")]
+    [SerializeField] private Transform noEnemyDialogue;
 
     public float currentRandom;
 
@@ -55,6 +57,10 @@ public class RandomEnemySpawner : MonoBehaviour
         }
     }
 
+    [Header("Enemy Spawn Pity System")]
+    [SerializeField] private float probabilityIncreasePerMiss = 10f;
+
+    private int failedSpawnAttempts = 0;
     private void Awake()
     {
         if (enemyMusic != null)
@@ -145,67 +151,138 @@ public class RandomEnemySpawner : MonoBehaviour
         }
     }
 
+
     public void CheckForEnemy()
     {
-        currentRandom = Random.Range(0, 100);
-
-        float cumulativeProbability = 0f;
+        // Calculate the total probability of enemies that are not defeated.
+        float totalProbability = 0f;
 
         foreach (EnemyContainer enemyContainer in enemies)
         {
+            if (!enemyContainer.isDefeated)
+            {
+                totalProbability += enemyContainer.probability;
+            }
+        }
+
+        // If there are no available enemies, show the no-enemy dialogue.
+        if (totalProbability <= 0f)
+        {
+            ShowNoEnemyDialogue();
+            return;
+        }
+
+        // Increase the enemy spawn chance after every failed attempt.
+        float spawnChance = Mathf.Min(
+            100f,
+            totalProbability + (failedSpawnAttempts * probabilityIncreasePerMiss)
+        );
+
+        currentRandom = Random.Range(0f, 100f);
+
+        Debug.Log("Current enemy spawn chance: " + spawnChance + "%");
+
+        // Check whether an enemy should spawn.
+        if (currentRandom >= spawnChance)
+        {
+            failedSpawnAttempts++;
+
+            Debug.Log("No enemy appeared! Failed attempts: " + failedSpawnAttempts);
+
+            ShowNoEnemyDialogue();
+            return;
+        }
+
+        // Select an enemy using its original probability weight.
+        float enemyRandom = Random.Range(0f, totalProbability);
+        float cumulativeProbability = 0f;
+
+        EnemyContainer selectedEnemy = null;
+
+        foreach (EnemyContainer enemyContainer in enemies)
+        {
+            if (enemyContainer.isDefeated)
+                continue;
+
             cumulativeProbability += enemyContainer.probability;
 
-            if (currentRandom <= cumulativeProbability &&
-                !enemyContainer.isDefeated)
+            if (enemyRandom < cumulativeProbability)
             {
-                enemyContainer.enemy.SetActive(true);
-
-                // Play this enemy's unique introduction sound.
-                if (introductionAudioSource != null &&
-                    enemyContainer.introductionSound != null)
-                {
-                    introductionAudioSource.PlayOneShot(
-                        enemyContainer.introductionSound
-                    );
-                }
-
-                if (sceneMusic != null)
-                {
-                    sceneMusic.Pause();
-                }
-
-                enemyMusic.Play();
-
-                // Start enemy music.
-                if (enemyMusic != null && !enemyMusic.isPlaying)
-                {
-                    enemyMusic.Play();
-                }
-
-                Debug.Log("Enemy selected: " + enemyContainer.enemy.name);
-
-                // Play enemy dialogue BEFORE activating radar.
-                if (dialogueHolder != null &&
-                    enemyContainer.enemyDialogue != null)
-                {
-                    Debug.Log("Starting enemy dialogue!");
-
-                    dialogueHolder.StartEnemyDialogue(
-                        enemyContainer.enemyDialogue,
-                        () => ActivateEnemyRadar(enemyContainer)
-                    );
-                }
-                else
-                {
-                    Debug.LogWarning(
-                        "DialogueHolder or enemy dialogue is missing. Activating radar directly."
-                    );
-
-                    ActivateEnemyRadar(enemyContainer);
-                }
-
+                selectedEnemy = enemyContainer;
                 break;
             }
+        }
+
+        if (selectedEnemy == null)
+            return;
+
+        // Reset the pity system because an enemy appeared.
+        failedSpawnAttempts = 0;
+
+        Debug.Log("Enemy selected: " + selectedEnemy.enemy.name);
+
+        selectedEnemy.enemy.SetActive(true);
+
+        // Play this enemy's unique introduction sound.
+        if (introductionAudioSource != null &&
+            selectedEnemy.introductionSound != null)
+        {
+            introductionAudioSource.PlayOneShot(
+                selectedEnemy.introductionSound
+            );
+        }
+
+        if (sceneMusic != null)
+        {
+            sceneMusic.Pause();
+        }
+
+        // Start enemy music.
+        if (enemyMusic != null && !enemyMusic.isPlaying)
+        {
+            enemyMusic.Play();
+        }
+
+        // Play enemy dialogue BEFORE activating radar.
+        if (dialogueHolder != null &&
+            selectedEnemy.enemyDialogue != null)
+        {
+            Debug.Log("Starting enemy dialogue!");
+
+            dialogueHolder.StartEnemyDialogue(
+                selectedEnemy.enemyDialogue,
+                () => ActivateEnemyRadar(selectedEnemy)
+            );
+        }
+        else
+        {
+            Debug.LogWarning(
+                "DialogueHolder or enemy dialogue is missing. Activating radar directly."
+            );
+
+            ActivateEnemyRadar(selectedEnemy);
+        }
+    }
+
+    private void ShowNoEnemyDialogue()
+    {
+        Debug.Log("Playing no-enemy dialogue!");
+
+        if (dialogueHolder != null && noEnemyDialogue != null)
+        {
+            dialogueHolder.StartEnemyDialogue(
+                noEnemyDialogue,
+                () =>
+                {
+                    Debug.Log("No-enemy dialogue finished!");
+                }
+            );
+        }
+        else
+        {
+            Debug.LogWarning(
+                "DialogueHolder or No Enemy Dialogue is missing!"
+            );
         }
     }
 

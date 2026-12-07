@@ -16,6 +16,7 @@ namespace DialogueSystem
         [Header("Dialogue Groups")]
         [SerializeField] private Transform introductionLines;
         [SerializeField] private Transform npcLines;
+        [SerializeField] private Transform guideLines;
 
         [Header("Scene Music")]
         [SerializeField] private AudioSource sceneMusic;
@@ -39,6 +40,9 @@ namespace DialogueSystem
         private List<DialogueLine> npcDialogue =
             new List<DialogueLine>();
 
+        private List<DialogueLine> guideDialogue =
+    new List<DialogueLine>();
+
         private DialogueLine[] allDialogueLines;
 
         private bool isPlaying = false;
@@ -47,6 +51,7 @@ namespace DialogueSystem
         {
             CollectLines(introductionLines, introductionDialogue);
             CollectLines(npcLines, npcDialogue);
+            CollectLines(guideLines, guideDialogue);
 
             allDialogueLines =
                 GetComponentsInChildren<DialogueLine>(true);
@@ -111,6 +116,33 @@ namespace DialogueSystem
             StartCoroutine(
                 DialogueSequence(
                     npcDialogue,
+                    startLine,
+                    endLine,
+                    onComplete
+                )
+            );
+        }
+
+        public void StartGuideDialogue(
+    int startLine,
+    int endLine,
+    Action onComplete = null)
+        {
+            if (isPlaying)
+                return;
+
+            startLine = Mathf.Clamp(
+                startLine, 0, guideDialogue.Count);
+
+            endLine = Mathf.Clamp(
+                endLine, startLine, guideDialogue.Count);
+
+            if (startLine >= endLine)
+                return;
+
+            StartCoroutine(
+                DialogueSequence(
+                    guideDialogue,
                     startLine,
                     endLine,
                     onComplete
