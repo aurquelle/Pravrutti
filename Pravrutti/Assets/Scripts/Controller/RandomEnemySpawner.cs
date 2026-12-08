@@ -1,3 +1,4 @@
+
 using DialogueSystem;
 using NUnit.Framework.Interfaces;
 using UnityEngine;
@@ -23,11 +24,16 @@ public class EnemyContainer
 
 public class RandomEnemySpawner : MonoBehaviour
 {
+    [Header("References")]
     [SerializeField] private InventoryManager inventoryManager;
     [SerializeField] private EnemyHealthBar enemyHealthBar;
+    [SerializeField] private DialogueHolder dialogueHolder;
 
     public EnemyContainer[] enemies;
     public RadarCombatController radar;
+
+    [Header("No Enemy Dialogue")]
+    [SerializeField] private Transform noEnemyDialogue;
 
     [Header("Introduction Sound")]
     [SerializeField] private AudioSource introductionAudioSource;
@@ -38,29 +44,21 @@ public class RandomEnemySpawner : MonoBehaviour
     [Header("Enemy Music")]
     [SerializeField] private AudioSource enemyMusic;
 
-    [SerializeField] private DialogueHolder dialogueHolder;
-    [Header("No Enemy Dialogue")]
-    [SerializeField] private Transform noEnemyDialogue;
-
+    [Header("Spawn Probability")]
     public float currentRandom;
-
-    public void UpdateEnemyHealth(int currentHealth, int maxHealth)
-    {
-        if (enemyHealthBar != null)
-        {
-            enemyHealthBar.SetHealth(currentHealth, maxHealth);
-            Debug.Log("Updating health bar: " + currentHealth + "/" + maxHealth);
-        }
-        else
-        {
-            Debug.LogWarning("Enemy Health Bar is not assigned!");
-        }
-    }
 
     [Header("Enemy Spawn Pity System")]
     [SerializeField] private float probabilityIncreasePerMiss = 10f;
 
     private int failedSpawnAttempts = 0;
+
+    private bool isCheckingEnemy = false;
+
+
+    // =========================================
+    // INITIALIZATION
+    // =========================================
+
     private void Awake()
     {
         if (enemyMusic != null)
@@ -71,137 +69,279 @@ public class RandomEnemySpawner : MonoBehaviour
 
         foreach (EnemyContainer enemyContainer in enemies)
         {
-            enemyContainer.enemy.SetActive(false);
+            if (enemyContainer != null &&
+                enemyContainer.enemy != null)
+            {
+                enemyContainer.enemy.SetActive(false);
+            }
         }
 
-        radar.gameObject.SetActive(false);
+        if (radar != null)
+        {
+            radar.gameObject.SetActive(false);
+        }
     }
 
-    void Start()
-    {
-
-    }
 
     private void OnEnable()
     {
         CheckForEnemy();
     }
 
-    void Update()
-    {
 
+    // =========================================
+    // AREA ENEMY CHECKS
+    // =========================================
+
+    private bool IsAreaCleared()
+    {
+        foreach (EnemyContainer enemyContainer in enemies)
+        {
+            if (enemyContainer == null ||
+                enemyContainer.enemy == null)
+                continue;
+
+            if (!enemyContainer.isDefeated)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
+
+
+    private int CountRemainingEnemies()
+    {
+        int count = 0;
+
+        foreach (EnemyContainer enemyContainer in enemies)
+        {
+            if (enemyContainer != null &&
+                enemyContainer.enemy != null &&
+                !enemyContainer.isDefeated)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+
+    // =========================================
+    // UPDATE ENEMY HEALTH
+    // =========================================
+
+    public void UpdateEnemyHealth(int currentHealth, int maxHealth)
+    {
+        if (enemyHealthBar != null)
+        {
+            enemyHealthBar.SetHealth(currentHealth, maxHealth);
+
+            Debug.Log(
+                "Updating health bar: " +
+                currentHealth + "/" + maxHealth
+            );
+        }
+        else
+        {
+            Debug.LogWarning("Enemy Health Bar is not assigned!");
+        }
+    }
+
+
+    // =========================================
+    // ENEMY DEFEATED
+    // =========================================
 
     public void SetEnemyDefeated(GameObject enemy)
     {
         foreach (EnemyContainer enemyContainer in enemies)
         {
-            if (enemyContainer.enemy == enemy)
-            {
-                // Prevent awarding the same enemy twice.
-                if (enemyContainer.isDefeated)
-                    return;
+            if (enemyContainer == null ||
+                enemyContainer.enemy != enemy)
+                continue;
 
-                enemyContainer.isDefeated = true;
-                Debug.Log("Enemy defeated! Stopping enemy music.");
-
-                // Add the enemy's reward to the inventory.
-                if (inventoryManager != null)
-                {
-                    inventoryManager.AddItem(enemyContainer.rewardItem);
-                }
-                else
-                {
-                    Debug.LogWarning("Inventory Manager is not assigned!");
-                }
-
-                // Stop enemy music.
-                if (enemyMusic != null)
-                {
-                    enemyMusic.Stop();
-                    Debug.Log("Enemy music stopped after defeat!");
-                }
-
-                if (sceneMusic != null)
-                {
-                    sceneMusic.UnPause();
-                }
-
-                // Hide the shared enemy health bar.
-                if (enemyHealthBar != null)
-                {
-                    enemyHealthBar.gameObject.SetActive(false);
-                }
-
-                // Fade out the player's health bar.
-                if (radar != null && radar.player != null)
-                {
-                    radar.player.EndBattle();
-                }
-
-                // Deactivate the defeated enemy.
-                enemyContainer.enemy.SetActive(false);
-
-                // Disable the radar.
-                if (radar != null)
-                    radar.gameObject.SetActive(false);
-
+            // Prevent duplicate rewards.
+            if (enemyContainer.isDefeated)
                 return;
+
+            // Mark this particular enemy as defeated.
+            enemyContainer.isDefeated = true;
+
+            Debug.Log(
+                enemy.name +
+                " defeated! Remaining enemies: " +
+                CountRemainingEnemies()
+            );
+
+
+            // Give inventory reward.
+            if (inventoryManager != null &&
+                enemyContainer.rewardItem != null)
+            {
+                inventoryManager.AddItem(enemyContainer.rewardItem);
             }
+
+
+            // Stop enemy music.
+            if (enemyMusic != null)
+            {
+                enemyMusic.Stop();
+            }
+
+
+            // Resume scene music.
+            if (sceneMusic != null)
+            {
+                sceneMusic.UnPause();
+            }
+
+
+            // Hide enemy health bar.
+            if (enemyHealthBar != null)
+            {
+                enemyHealthBar.gameObject.SetActive(false);
+            }
+
+
+            // End player battle.
+            if (radar != null && radar.player != null)
+            {
+                radar.player.EndBattle();
+            }
+
+
+            // Deactivate defeated enemy.
+            enemyContainer.enemy.SetActive(false);
+
+
+            // Disable radar.
+            if (radar != null)
+            {
+                radar.gameObject.SetActive(false);
+            }
+
+
+            // Check whether the entire area is cleared.
+            if (IsAreaCleared())
+            {
+                Debug.Log("ALL ENEMIES DEFEATED! AREA CLEARED.");
+            }
+            else
+            {
+                Debug.Log(
+                    "Other enemies are still remaining in this area."
+                );
+            }
+
+            return;
         }
+
+        Debug.LogWarning(
+            "Could not find this enemy in the area's enemy list: " +
+            enemy.name
+        );
     }
 
 
+    // =========================================
+    // CHECK FOR ENEMY
+    // =========================================
+
     public void CheckForEnemy()
     {
-        // Calculate the total probability of enemies that are not defeated.
+        // Prevent overlapping checks.
+        if (isCheckingEnemy)
+            return;
+
+        // Stop if every enemy in this area is defeated.
+        if (IsAreaCleared())
+        {
+            Debug.Log("Area cleared. No more enemies or dialogue.");
+
+            return;
+        }
+
+        isCheckingEnemy = true;
+
+
+        // Calculate probability of remaining enemies.
         float totalProbability = 0f;
 
         foreach (EnemyContainer enemyContainer in enemies)
         {
-            if (!enemyContainer.isDefeated)
-            {
-                totalProbability += enemyContainer.probability;
-            }
+            if (enemyContainer == null ||
+                enemyContainer.enemy == null ||
+                enemyContainer.isDefeated)
+                continue;
+
+            totalProbability += enemyContainer.probability;
         }
 
-        // If there are no available enemies, show the no-enemy dialogue.
+
+        // Safety check.
         if (totalProbability <= 0f)
         {
-            ShowNoEnemyDialogue();
+            Debug.Log("No valid enemy probability available.");
+
+            isCheckingEnemy = false;
             return;
         }
 
-        // Increase the enemy spawn chance after every failed attempt.
+
+        // Calculate spawn chance with pity system.
         float spawnChance = Mathf.Min(
             100f,
-            totalProbability + (failedSpawnAttempts * probabilityIncreasePerMiss)
+            totalProbability +
+            (failedSpawnAttempts * probabilityIncreasePerMiss)
         );
 
         currentRandom = Random.Range(0f, 100f);
 
-        Debug.Log("Current enemy spawn chance: " + spawnChance + "%");
+        Debug.Log(
+            "Enemy spawn chance: " +
+            spawnChance + "%"
+        );
 
-        // Check whether an enemy should spawn.
+
+        // =====================================
+        // FAILED SPAWN
+        // =====================================
+
         if (currentRandom >= spawnChance)
         {
             failedSpawnAttempts++;
 
-            Debug.Log("No enemy appeared! Failed attempts: " + failedSpawnAttempts);
+            Debug.Log(
+                "No enemy appeared! Failed attempts: " +
+                failedSpawnAttempts
+            );
+
+            isCheckingEnemy = false;
 
             ShowNoEnemyDialogue();
+
             return;
         }
 
-        // Select an enemy using its original probability weight.
+
+        // =====================================
+        // SELECT RANDOM ENEMY
+        // =====================================
+
         float enemyRandom = Random.Range(0f, totalProbability);
+
         float cumulativeProbability = 0f;
 
         EnemyContainer selectedEnemy = null;
 
         foreach (EnemyContainer enemyContainer in enemies)
         {
-            if (enemyContainer.isDefeated)
+            if (enemyContainer == null ||
+                enemyContainer.enemy == null ||
+                enemyContainer.isDefeated)
                 continue;
 
             cumulativeProbability += enemyContainer.probability;
@@ -213,17 +353,28 @@ public class RandomEnemySpawner : MonoBehaviour
             }
         }
 
-        if (selectedEnemy == null)
-            return;
 
-        // Reset the pity system because an enemy appeared.
+        if (selectedEnemy == null)
+        {
+            isCheckingEnemy = false;
+            return;
+        }
+
+
+        // Reset pity system.
         failedSpawnAttempts = 0;
 
-        Debug.Log("Enemy selected: " + selectedEnemy.enemy.name);
+        Debug.Log(
+            "Enemy selected: " +
+            selectedEnemy.enemy.name
+        );
 
+
+        // Activate enemy.
         selectedEnemy.enemy.SetActive(true);
 
-        // Play this enemy's unique introduction sound.
+
+        // Play introduction sound.
         if (introductionAudioSource != null &&
             selectedEnemy.introductionSound != null)
         {
@@ -232,18 +383,26 @@ public class RandomEnemySpawner : MonoBehaviour
             );
         }
 
+
+        // Pause scene music.
         if (sceneMusic != null)
         {
             sceneMusic.Pause();
         }
 
+
         // Start enemy music.
-        if (enemyMusic != null && !enemyMusic.isPlaying)
+        if (enemyMusic != null &&
+            !enemyMusic.isPlaying)
         {
             enemyMusic.Play();
         }
 
-        // Play enemy dialogue BEFORE activating radar.
+
+        // =====================================
+        // ENEMY INTRODUCTION DIALOGUE
+        // =====================================
+
         if (dialogueHolder != null &&
             selectedEnemy.enemyDialogue != null)
         {
@@ -251,24 +410,40 @@ public class RandomEnemySpawner : MonoBehaviour
 
             dialogueHolder.StartEnemyDialogue(
                 selectedEnemy.enemyDialogue,
-                () => ActivateEnemyRadar(selectedEnemy)
+                () =>
+                {
+                    ActivateEnemyRadar(selectedEnemy);
+                }
             );
         }
         else
         {
             Debug.LogWarning(
-                "DialogueHolder or enemy dialogue is missing. Activating radar directly."
+                "Enemy dialogue missing. Activating radar directly."
             );
 
             ActivateEnemyRadar(selectedEnemy);
         }
     }
 
+
+    // =========================================
+    // NO ENEMY DIALOGUE
+    // =========================================
+
     private void ShowNoEnemyDialogue()
     {
+        // Double-check that the area isn't cleared.
+        if (IsAreaCleared())
+        {
+            Debug.Log("Area cleared. Skipping No Enemy dialogue.");
+            return;
+        }
+
         Debug.Log("Playing no-enemy dialogue!");
 
-        if (dialogueHolder != null && noEnemyDialogue != null)
+        if (dialogueHolder != null &&
+            noEnemyDialogue != null)
         {
             dialogueHolder.StartEnemyDialogue(
                 noEnemyDialogue,
@@ -286,29 +461,46 @@ public class RandomEnemySpawner : MonoBehaviour
         }
     }
 
-    // Activate radar after the introduction finishes.
+
+    // =========================================
+    // ACTIVATE RADAR
+    // =========================================
+
     private void ActivateEnemyRadar(EnemyContainer enemyContainer)
     {
-        if (enemyContainer.isDefeated ||
+        // Make sure the enemy is still available.
+        if (enemyContainer == null ||
+            enemyContainer.isDefeated ||
             enemyContainer.enemy == null ||
             !enemyContainer.enemy.activeInHierarchy)
+        {
             return;
+        }
 
 
-        // Reset health bar for the new encounter.
+        // Reset enemy health bar.
         if (enemyHealthBar != null)
         {
             enemyHealthBar.SetHealth(100, 100);
             enemyHealthBar.FadeIn();
         }
 
-        // Fade in the player's health bar.
-        if (radar.player != null)
+
+        // Start player battle.
+        if (radar != null && radar.player != null)
         {
             radar.player.BeginBattle();
         }
 
-        radar.SetEnemy(this, enemyContainer.enemy);
-        radar.gameObject.SetActive(true);
+
+        // Configure and activate radar.
+        if (radar != null)
+        {
+            radar.SetEnemy(this, enemyContainer.enemy);
+            radar.gameObject.SetActive(true);
+        }
+
+        // Allow another check after this encounter finishes.
+        isCheckingEnemy = false;
     }
 }
