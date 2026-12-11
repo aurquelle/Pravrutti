@@ -50,11 +50,11 @@ public class RadarCombatController : MonoBehaviour
     public PlayerCombatHealth player;
     public EnemyHitEffect enemyHitEffect;
 
-    private void PlayRadarSound(AudioClip clip)
+    private void PlayRadarSound(AudioClip clip, float volume = 1f)
     {
         if (sfxSource != null && clip != null)
         {
-            sfxSource.PlayOneShot(clip);
+            sfxSource.PlayOneShot(clip, volume);
         }
     }
     private class RadarDot
@@ -368,10 +368,18 @@ public class RadarCombatController : MonoBehaviour
         else
         {
             Debug.Log("Weak point hit!");
-            PlayRadarSound(weakPointHitSound);
 
-            // Damage the enemy.
-            enemy.TakeDamage(weakPointDamage);
+            // Play this enemy's unique hit sound.
+            if (enemy != null && enemy.currentHealth > 0)
+            {
+                PlayRadarSound(
+                    enemy.HitSound,
+                    enemy.HitSoundVolume
+                );
+
+                // Damage the enemy.
+                enemy.TakeDamage(weakPointDamage);
+            }
 
             // Play enemy tremble and color flash.
             if (enemyHitEffect != null)

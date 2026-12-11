@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class EnemyCombatHealth : MonoBehaviour
@@ -8,6 +7,13 @@ public class EnemyCombatHealth : MonoBehaviour
     public int currentHealth = 100;
 
     public RandomEnemySpawner spawner;
+
+    [Header("Unique Hit Sound")]
+    [SerializeField] private AudioClip hitSound;
+    [SerializeField, Range(0f, 1f)] private float hitSoundVolume = 1f;
+
+    public AudioClip HitSound => hitSound;
+    public float HitSoundVolume => hitSoundVolume;
 
     public void TakeDamage(int damage)
     {

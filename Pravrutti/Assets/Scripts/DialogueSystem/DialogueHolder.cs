@@ -17,6 +17,7 @@ namespace DialogueSystem
         [SerializeField] private Transform introductionLines;
         [SerializeField] private Transform npcLines;
         [SerializeField] private Transform guideLines;
+        [SerializeField] private Transform koHadiLines;
 
         [Header("Scene Music")]
         [SerializeField] private AudioSource sceneMusic;
@@ -43,6 +44,8 @@ namespace DialogueSystem
         private List<DialogueLine> guideDialogue =
     new List<DialogueLine>();
 
+        private List<DialogueLine> koHadiDialogue =
+    new List<DialogueLine>();
         private DialogueLine[] allDialogueLines;
 
         private bool isPlaying = false;
@@ -52,6 +55,7 @@ namespace DialogueSystem
             CollectLines(introductionLines, introductionDialogue);
             CollectLines(npcLines, npcDialogue);
             CollectLines(guideLines, guideDialogue);
+            CollectLines(koHadiLines, koHadiDialogue);
 
             allDialogueLines =
                 GetComponentsInChildren<DialogueLine>(true);
@@ -143,6 +147,33 @@ namespace DialogueSystem
             StartCoroutine(
                 DialogueSequence(
                     guideDialogue,
+                    startLine,
+                    endLine,
+                    onComplete
+                )
+            );
+        }
+
+        public void StartKoHadiDialogue(
+    int startLine,
+    int endLine,
+    Action onComplete = null)
+        {
+            if (isPlaying)
+                return;
+
+            startLine = Mathf.Clamp(
+                startLine, 0, koHadiDialogue.Count);
+
+            endLine = Mathf.Clamp(
+                endLine, startLine, koHadiDialogue.Count);
+
+            if (startLine >= endLine)
+                return;
+
+            StartCoroutine(
+                DialogueSequence(
+                    koHadiDialogue,
                     startLine,
                     endLine,
                     onComplete
