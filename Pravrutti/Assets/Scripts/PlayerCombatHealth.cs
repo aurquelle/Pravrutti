@@ -14,6 +14,9 @@ public class PlayerCombatHealth : MonoBehaviour
     [Header("Death Transition")]
     [SerializeField] private string deathTransitionSceneName = "DeathScreen";
 
+    [Header("Hit Effect")]
+    [SerializeField] private PlayerHitShake hitShake;
+
     private bool isDead = false;
 
     public void TakeDamage(int damage)
@@ -25,6 +28,12 @@ public class PlayerCombatHealth : MonoBehaviour
         currentHealth = Mathf.Max(currentHealth, 0);
 
         Debug.Log("Player Health: " + currentHealth);
+
+        // Tremble character when hit.
+        if (hitShake != null)
+        {
+            hitShake.PlayHitShake();
+        }
 
         if (playerHealthBar != null)
         {
@@ -69,8 +78,6 @@ public class PlayerCombatHealth : MonoBehaviour
 
         EndBattle();
 
-        // Load the death transition scene.
         SceneManager.LoadScene(deathTransitionSceneName);
     }
 }
-

@@ -48,6 +48,7 @@ public class RadarCombatController : MonoBehaviour
     [Header("Combat References")]
     public EnemyCombatHealth enemy;
     public PlayerCombatHealth player;
+    public EnemyHitEffect enemyHitEffect;
 
     private void PlayRadarSound(AudioClip clip)
     {
@@ -169,6 +170,12 @@ public class RadarCombatController : MonoBehaviour
         SetEnemySpawnFrequency();
 
         enemy = activeEnemy.GetComponent<EnemyCombatHealth>();
+
+        // Automatically connect the shared hit effect to this enemy.
+        if (enemyHitEffect != null)
+        {
+            enemyHitEffect.SetTarget(activeEnemy);
+        }
 
         if (enemy == null)
         {
@@ -301,7 +308,7 @@ public class RadarCombatController : MonoBehaviour
                         Debug.LogError("Player reference is missing in RadarCombatController!");
                     }
 
-                    RemoveDot(i);
+                    FadeAndRemoveDot(i);
                 }
             }
             else
@@ -310,7 +317,7 @@ public class RadarCombatController : MonoBehaviour
 
                 if (dot.lifetime <= 0f)
                 {
-                    RemoveDot(i);
+                    FadeAndRemoveDot(i);
                 }
             }
         }
@@ -326,6 +333,7 @@ public class RadarCombatController : MonoBehaviour
         dot.gameObject.transform.localPosition =
             new Vector3(x, y, 0f);
     }
+
 
     void TryHitDot()
     {
@@ -361,12 +369,39 @@ public class RadarCombatController : MonoBehaviour
         {
             Debug.Log("Weak point hit!");
             PlayRadarSound(weakPointHitSound);
+
+            // Damage the enemy.
             enemy.TakeDamage(weakPointDamage);
+
+            // Play enemy tremble and color flash.
+            if (enemyHitEffect != null)
+            {
+                enemyHitEffect.PlayHitEffect();
+            }
         }
 
         int index = activeDots.IndexOf(bestDot);
-        RemoveDot(index);
+
+        if (index >= 0)
+        {
+            GameObject hitBlip = bestDot.gameObject;
+
+            activeDots.RemoveAt(index);
+
+            BlipPopAnimation popAnimation =
+                hitBlip.GetComponent<BlipPopAnimation>();
+
+            if (popAnimation != null)
+            {
+                popAnimation.PlayPop();
+            }
+            else
+            {
+                Destroy(hitBlip);
+            }
+        }
     }
+
 
     void RemoveDot(int index)
     {
@@ -381,18 +416,55 @@ public class RadarCombatController : MonoBehaviour
         activeDots.RemoveAt(index);
     }
 
+
+    void FadeAndRemoveDot(int index)
+    {
+        if (index < 0 || index >= activeDots.Count)
+            return;
+
+        GameObject dotObject = activeDots[index].gameObject;
+
+        // Remove it from active combat immediately.
+        activeDots.RemoveAt(index);
+
+        if (dotObject == null)
+            return;
+
+        BlipFadeOut fade = dotObject.GetComponent<BlipFadeOut>();
+
+        if (fade != null)
+        {
+            fade.FadeOut();
+        }
+        else
+        {
+            Destroy(dotObject);
+        }
+    }
+
+
     public void StartCombat()
     {
-        combatActive = true;
+        // Clean up the previous enemy's blips.
+        ClearRadarBlips();
 
+        // Reset only the spawn timers.
         weakPointTimer = 0f;
         attackTimer = 0f;
+
+        // Start combat.
+        combatActive = true;
+
+        Debug.Log("Radar combat started!");
     }
+
+
 
     public void StopCombat()
     {
         combatActive = false;
 
+        // Destroy all tracked blips.
         foreach (RadarDot dot in activeDots)
         {
             if (dot.gameObject != null)
@@ -402,11 +474,33 @@ public class RadarCombatController : MonoBehaviour
         }
 
         activeDots.Clear();
+
+        // Clear leftover blips that are no longer in activeDots.
+        if (radarBlips != null)
+        {
+            for (int i = radarBlips.childCount - 1; i >= 0; i--)
+            {
+                Destroy(radarBlips.GetChild(i).gameObject);
+            }
+        }
+
+        Debug.Log("All radar blips cleared.");
     }
 
-    void Start()
+
+    private void ClearRadarBlips()
     {
-        StartCombat();
+        // Remove all old dot references.
+        activeDots.Clear();
+
+        // Destroy every remaining blip under the radar container.
+        if (radarBlips != null)
+        {
+            for (int i = radarBlips.childCount - 1; i >= 0; i--)
+            {
+                Destroy(radarBlips.GetChild(i).gameObject);
+            }
+        }
     }
 
     private InputAction clickAction;

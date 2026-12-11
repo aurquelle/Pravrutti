@@ -41,6 +41,12 @@ public class MainMenu : MonoBehaviour
         if (isTransitioning)
             return;
 
+        // Reset tutorial for every new playthrough.
+        PlayerPrefs.DeleteKey("HasSeenFirstBattleTutorial");
+        PlayerPrefs.Save();
+
+        Debug.Log("New playthrough started. Tutorial reset!");
+
         StartCoroutine(FadeAndLoadScene());
     }
 
@@ -65,9 +71,6 @@ public class MainMenu : MonoBehaviour
                 Color color = Color.black;
                 color.a = progress;
                 fadeOverlay.color = color;
-
-                if (elapsed > 0.1f && progress < 1f)
-                    Debug.Log("Fade progress: " + progress);
             }
 
             if (menuMusic != null)

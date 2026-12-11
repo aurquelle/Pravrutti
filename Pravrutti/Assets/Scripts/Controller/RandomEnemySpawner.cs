@@ -1,6 +1,7 @@
 
 using DialogueSystem;
 using NUnit.Framework.Interfaces;
+using UnityEngine.UI;
 using UnityEngine;
 
 [System.Serializable]
@@ -20,6 +21,9 @@ public class EnemyContainer
 
     [Header("Enemy Dialogue")]
     public Transform enemyDialogue;
+
+    [Header("Spawn Order")]
+    public int spawnOrder;
 }
 
 public class RandomEnemySpawner : MonoBehaviour
@@ -51,6 +55,12 @@ public class RandomEnemySpawner : MonoBehaviour
     [SerializeField] private float probabilityIncreasePerMiss = 10f;
 
     private int failedSpawnAttempts = 0;
+
+    [Header("First Battle Tutorial")]
+    [SerializeField] private GameObject firstBattleTutorial;
+    [SerializeField] private Button continueTutorialButton;
+
+    private const string TutorialKey = "HasSeenFirstBattleTutorial";
 
     private bool isCheckingEnemy = false;
 
@@ -133,6 +143,26 @@ public class RandomEnemySpawner : MonoBehaviour
     // UPDATE ENEMY HEALTH
     // =========================================
 
+    private int GetCurrentSpawnOrder()
+    {
+        int nextOrder = int.MaxValue;
+
+        foreach (EnemyContainer enemyContainer in enemies)
+        {
+            if (enemyContainer == null ||
+                enemyContainer.enemy == null ||
+                enemyContainer.isDefeated)
+                continue;
+
+            if (enemyContainer.spawnOrder < nextOrder)
+            {
+                nextOrder = enemyContainer.spawnOrder;
+            }
+        }
+
+        return nextOrder;
+    }
+
     public void UpdateEnemyHealth(int currentHealth, int maxHealth)
     {
         if (enemyHealthBar != null)
@@ -213,16 +243,20 @@ public class RandomEnemySpawner : MonoBehaviour
             }
 
 
+            // Stop combat and clear all old radar blips.
+            if (radar != null)
+            {
+                radar.StopCombat();
+            }
+
             // Deactivate defeated enemy.
             enemyContainer.enemy.SetActive(false);
-
 
             // Disable radar.
             if (radar != null)
             {
                 radar.gameObject.SetActive(false);
             }
-
 
             // Check whether the entire area is cleared.
             if (IsAreaCleared())
@@ -250,6 +284,7 @@ public class RandomEnemySpawner : MonoBehaviour
     // CHECK FOR ENEMY
     // =========================================
 
+
     public void CheckForEnemy()
     {
         // Prevent overlapping checks.
@@ -260,21 +295,40 @@ public class RandomEnemySpawner : MonoBehaviour
         if (IsAreaCleared())
         {
             Debug.Log("Area cleared. No more enemies or dialogue.");
-
             return;
         }
 
         isCheckingEnemy = true;
 
 
-        // Calculate probability of remaining enemies.
+        // =====================================
+        // FIND CURRENT SPAWN ORDER
+        // =====================================
+
+        int currentOrder = GetCurrentSpawnOrder();
+
+        if (currentOrder == int.MaxValue)
+        {
+            Debug.Log("All enemies defeated.");
+            isCheckingEnemy = false;
+            return;
+        }
+
+        Debug.Log("Current enemy spawn order: " + currentOrder);
+
+
+        // =====================================
+        // CALCULATE CURRENT ENEMY PROBABILITY
+        // =====================================
+
         float totalProbability = 0f;
 
         foreach (EnemyContainer enemyContainer in enemies)
         {
             if (enemyContainer == null ||
                 enemyContainer.enemy == null ||
-                enemyContainer.isDefeated)
+                enemyContainer.isDefeated ||
+                enemyContainer.spawnOrder != currentOrder)
                 continue;
 
             totalProbability += enemyContainer.probability;
@@ -291,7 +345,10 @@ public class RandomEnemySpawner : MonoBehaviour
         }
 
 
-        // Calculate spawn chance with pity system.
+        // =====================================
+        // CALCULATE SPAWN CHANCE WITH PITY
+        // =====================================
+
         float spawnChance = Mathf.Min(
             100f,
             totalProbability +
@@ -300,10 +357,7 @@ public class RandomEnemySpawner : MonoBehaviour
 
         currentRandom = Random.Range(0f, 100f);
 
-        Debug.Log(
-            "Enemy spawn chance: " +
-            spawnChance + "%"
-        );
+        Debug.Log("Enemy spawn chance: " + spawnChance + "%");
 
 
         // =====================================
@@ -328,7 +382,7 @@ public class RandomEnemySpawner : MonoBehaviour
 
 
         // =====================================
-        // SELECT RANDOM ENEMY
+        // SELECT ENEMY FROM CURRENT ORDER
         // =====================================
 
         float enemyRandom = Random.Range(0f, totalProbability);
@@ -341,7 +395,8 @@ public class RandomEnemySpawner : MonoBehaviour
         {
             if (enemyContainer == null ||
                 enemyContainer.enemy == null ||
-                enemyContainer.isDefeated)
+                enemyContainer.isDefeated ||
+                enemyContainer.spawnOrder != currentOrder)
                 continue;
 
             cumulativeProbability += enemyContainer.probability;
@@ -361,13 +416,13 @@ public class RandomEnemySpawner : MonoBehaviour
         }
 
 
-        // Reset pity system.
+        // =====================================
+        // RESET PITY SYSTEM
+        // =====================================
+
         failedSpawnAttempts = 0;
 
-        Debug.Log(
-            "Enemy selected: " +
-            selectedEnemy.enemy.name
-        );
+        Debug.Log("Enemy selected: " + selectedEnemy.enemy.name);
 
 
         // Activate enemy.
@@ -410,10 +465,7 @@ public class RandomEnemySpawner : MonoBehaviour
 
             dialogueHolder.StartEnemyDialogue(
                 selectedEnemy.enemyDialogue,
-                () =>
-                {
-                    ActivateEnemyRadar(selectedEnemy);
-                }
+                () => ShowTutorialOrStartBattle(selectedEnemy)
             );
         }
         else
@@ -422,9 +474,10 @@ public class RandomEnemySpawner : MonoBehaviour
                 "Enemy dialogue missing. Activating radar directly."
             );
 
-            ActivateEnemyRadar(selectedEnemy);
+            ShowTutorialOrStartBattle(selectedEnemy);
         }
     }
+
 
 
     // =========================================
@@ -466,6 +519,7 @@ public class RandomEnemySpawner : MonoBehaviour
     // ACTIVATE RADAR
     // =========================================
 
+
     private void ActivateEnemyRadar(EnemyContainer enemyContainer)
     {
         // Make sure the enemy is still available.
@@ -477,7 +531,6 @@ public class RandomEnemySpawner : MonoBehaviour
             return;
         }
 
-
         // Reset enemy health bar.
         if (enemyHealthBar != null)
         {
@@ -485,22 +538,55 @@ public class RandomEnemySpawner : MonoBehaviour
             enemyHealthBar.FadeIn();
         }
 
-
         // Start player battle.
         if (radar != null && radar.player != null)
         {
             radar.player.BeginBattle();
         }
 
-
-        // Configure and activate radar.
         if (radar != null)
         {
+            // Assign the new enemy first.
             radar.SetEnemy(this, enemyContainer.enemy);
+
+            // Enable the radar GameObject.
             radar.gameObject.SetActive(true);
+
+            // IMPORTANT: Start radar rotation and blip spawning.
+            radar.StartCombat();
         }
 
-        // Allow another check after this encounter finishes.
         isCheckingEnemy = false;
     }
+
+    private void ShowTutorialOrStartBattle(EnemyContainer enemyContainer)
+    {
+        // If the player has already seen the tutorial,
+        // start the battle immediately.
+        if (PlayerPrefs.GetInt(TutorialKey, 0) == 1)
+        {
+            ActivateEnemyRadar(enemyContainer);
+            return;
+        }
+
+        // Show the tutorial.
+        firstBattleTutorial.SetActive(true);
+
+        // Prevent duplicate button events.
+        continueTutorialButton.onClick.RemoveAllListeners();
+
+        continueTutorialButton.onClick.AddListener(() =>
+        {
+            // Hide the tutorial.
+            firstBattleTutorial.SetActive(false);
+
+            // Remember that the tutorial has been seen.
+            PlayerPrefs.SetInt(TutorialKey, 1);
+            PlayerPrefs.Save();
+
+            // Finally, start the battle.
+            ActivateEnemyRadar(enemyContainer);
+        });
+    }
+
 }
