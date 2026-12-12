@@ -25,6 +25,21 @@ namespace DialogueSystem
         [Header("Dialogue Background")]
         [SerializeField] private Image dialogueBackground;
 
+
+        [Header("CG Settings")]
+        [SerializeField] private CGController cgController;
+
+        [SerializeField] private CGEvent[] cgEvents;
+
+        [System.Serializable]
+        public class CGEvent
+        {
+            public int dialogueIndex;
+            public Sprite cgSprite;
+            public bool hideCG;
+        }
+
+
         [Header("Dialogue Settings")]
         [SerializeField] private bool autoStart = true;
 
@@ -305,6 +320,7 @@ namespace DialogueSystem
                 FadeBackground(normalColor)
             );
 
+
             for (int i = startLine; i < endLine; i++)
             {
                 DeactivateAllLines();
@@ -313,6 +329,9 @@ namespace DialogueSystem
 
                 if (line == null)
                     continue;
+
+                // Check whether this dialogue should trigger a CG.
+                HandleCG(i);
 
                 line.gameObject.SetActive(true);
 
@@ -347,5 +366,28 @@ namespace DialogueSystem
                     line.gameObject.SetActive(false);
             }
         }
+
+
+        private void HandleCG(int dialogueIndex)
+        {
+            if (cgController == null || cgEvents == null)
+                return;
+
+            foreach (CGEvent cgEvent in cgEvents)
+            {
+                if (cgEvent.dialogueIndex != dialogueIndex)
+                    continue;
+
+                if (cgEvent.hideCG)
+                {
+                    cgController.HideCG();
+                }
+                else if (cgEvent.cgSprite != null)
+                {
+                    cgController.ShowCG(cgEvent.cgSprite);
+                }
+            }
+        }
+
     }
 }

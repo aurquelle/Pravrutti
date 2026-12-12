@@ -17,6 +17,9 @@ public class PlayerCombatHealth : MonoBehaviour
     [Header("Hit Effect")]
     [SerializeField] private PlayerHitShake hitShake;
 
+    [Header("Health Appearance")]
+    [SerializeField] private PlayerHealthVisual healthVisual;
+
     private bool isDead = false;
 
     public void TakeDamage(int damage)
@@ -42,6 +45,11 @@ public class PlayerCombatHealth : MonoBehaviour
         else
         {
             Debug.LogError("Player Health Bar is not assigned!");
+        }
+
+        if (healthVisual != null)
+        {
+            healthVisual.UpdateHealthSprite();
         }
 
         if (currentHealth <= 0)
