@@ -50,7 +50,8 @@ public class NPCDialogueInteractable : MonoBehaviour,
     }
     private void Awake()
     {
-                if (glowImage != null)
+        hasMetPlayer = PlayerPrefs.GetInt(firstMeetingKey, 0) == 1;
+        if (glowImage != null)
         {
             Color color = glowImage.color;
             color.a = 0f;

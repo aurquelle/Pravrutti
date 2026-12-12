@@ -92,7 +92,8 @@ public class MainMenu : MonoBehaviour
 
         if (menuMusic != null)
             menuMusic.volume = 0f;
-
+        PlayerPrefs.DeleteKey("ShrineNPC_FirstMeeting");
+        PlayerPrefs.Save();
         SceneManager.LoadScene(nextSceneName);
     }
 

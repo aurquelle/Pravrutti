@@ -52,8 +52,8 @@ public class NPCDialogueChoicesInteractable : MonoBehaviour,
 
     private void Awake()
     {
-        // Check whether the player has already met this NPC.
-        hasMetPlayer = PlayerPrefs.GetInt(firstMeetingKey, 0) == 0;
+                // Check whether the player has already met this NPC.
+        hasMetPlayer = PlayerPrefs.GetInt(firstMeetingKey, 0) == 1;
 
         // Keep the options hidden until the NPC is interacted with.
         if (optionsPanel != null)
