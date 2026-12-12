@@ -1,11 +1,12 @@
 
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PlayerHealthVisual : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private PlayerCombatHealth playerHealth;
-    [SerializeField] private SpriteRenderer playerSprite;
+    [SerializeField] private Image playerImage;
 
     [Header("Character Sprites")]
     [SerializeField] private Sprite normalSprite;
@@ -28,7 +29,7 @@ public class PlayerHealthVisual : MonoBehaviour
 
     public void UpdateHealthSprite()
     {
-        if (playerHealth == null || playerSprite == null)
+        if (playerHealth == null || playerImage == null)
         {
             Debug.LogWarning("Player Health Visual references missing!");
             return;
@@ -66,7 +67,7 @@ public class PlayerHealthVisual : MonoBehaviour
             return;
 
         currentSprite = targetSprite;
-        playerSprite.sprite = currentSprite;
+        playerImage.sprite = currentSprite;
 
         Debug.Log("Changed player appearance: " + currentSprite.name);
     }

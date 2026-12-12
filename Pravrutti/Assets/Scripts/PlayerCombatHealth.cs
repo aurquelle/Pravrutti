@@ -49,7 +49,13 @@ public class PlayerCombatHealth : MonoBehaviour
 
         if (healthVisual != null)
         {
+            Debug.Log("Calling PlayerHealthVisual!");
+
             healthVisual.UpdateHealthSprite();
+        }
+        else
+        {
+            Debug.LogWarning("PlayerHealthVisual is NOT assigned!");
         }
 
         if (currentHealth <= 0)
